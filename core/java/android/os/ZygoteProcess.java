@@ -1194,9 +1194,9 @@ public class ZygoteProcess implements IZygoteProcess {
         for (int n = numRetries; n >= 0; n--) {
             try {
                 if (isNativeZygote) {
-                    final LocalSocket socket = new LocalSocket(LocalSocket.SOCKET_SEQPACKET);
-                    socket.connect(zygoteSocketAddress);
-                    socket.close();
+                    try (LocalSocket socket = new LocalSocket(LocalSocket.SOCKET_SEQPACKET)) {
+                        socket.connect(zygoteSocketAddress);
+                    }
                 } else {
                     final ZygoteState zs = ZygoteState.connect(zygoteSocketAddress, null);
                     zs.close();
