@@ -70,13 +70,18 @@ public class NativeZygoteProcess implements IZygoteProcess {
             if (!nativeEnsureNativeZygoteReadyBlocking()) {
                 throw new IOException("Timed out to start zygote_next");
             }
-            mSocket = new LocalSocket(LocalSocket.SOCKET_SEQPACKET);
+            final LocalSocket socket = new LocalSocket(LocalSocket.SOCKET_SEQPACKET);
             try {
-                mSocket.connect(mSocketAddress);
+                socket.connect(mSocketAddress);
             } catch (IOException e) {
-                mSocket = null;
+                try {
+                    socket.close();
+                } catch (IOException closeException) {
+                    e.addSuppressed(closeException);
+                }
                 throw e;
             }
+            mSocket = socket;
         }
     }
 
